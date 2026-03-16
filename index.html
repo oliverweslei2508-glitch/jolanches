@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Jô Lanches</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+background:#fff3e6;
+}
+
+header{
+background:#ff7a00;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+header h1{
+margin:0;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+.lanche{
+display:flex;
+justify-content:space-between;
+margin-bottom:10px;
+}
+
+button{
+background:#ff7a00;
+border:none;
+color:white;
+padding:8px 12px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#e56700;
+}
+
+#carrinho{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:white;
+padding:15px;
+box-shadow:0 -3px 10px rgba(0,0,0,0.2);
+}
+
+.admin{
+display:none;
+background:#eee;
+padding:20px;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>🍔 Jô Lanches</h1>
+<p>Venha Saborear</p>
+
+</header>
+
+<div class="container">
+
+<h2>Cardápio</h2>
+
+<div id="cardapio"></div>
+
+</div>
+
+<div id="carrinho">
+
+<strong>Carrinho:</strong>
+<div id="listaCarrinho"></div>
+
+<p>Total: R$ <span id="total">0</span></p>
+
+<select id="tipoPedido">
+<option>Retirada</option>
+<option>Delivery</option>
+</select>
+
+<input id="endereco" placeholder="Endereço (se delivery)">
+
+<select id="pagamento">
+<option>PIX</option>
+<option>Dinheiro</option>
+<option>Cartão</option>
+</select>
+
+<button onclick="finalizar()">Enviar Pedido</button>
+
+</div>
+
+<div class="admin" id="admin">
+
+<h2>Painel Admin</h2>
+
+<p>Pedidos recebidos:</p>
+
+<ul id="pedidos"></ul>
+
+</div>
+
+<script>
+
+const senhaAdmin="Jô2026";
+const whatsapp="5511985398629";
+
+const lanches=[
+
+{name:"Hamburguer",preco:12.50,desc:"Pão, carne de hambúrguer, queijo, presunto, ketchup, maionese"},
+{name:"X-Salada",preco:14.50,desc:"Pão, carne de hambúrguer, queijo, presunto, tomate, alface, ketchup, maionese"},
+{name:"X-Egg",preco:14.50,desc:"Pão, carne de hambúrguer, ovo, queijo, alface, tomate, ketchup, maionese"},
+{name:"X-Bacon",preco:20,desc:"Pão, carne de hambúrguer, bacon, queijo, alface, tomate, ketchup, maionese"},
+{name:"X-Calabresa",preco:17.50,desc:"Pão, carne de hambúrguer, calabresa, queijo, alface, tomate, ketchup, maionese"},
+{name:"X-Frango",preco:20,desc:"Pão, carne de hambúrguer, frango desfiado, queijo, alface, tomate, ketchup, maionese"},
+{name:"Misto",preco:11,desc:"Pão, queijo, presunto, ketchup, maionese"},
+{name:"Americano",preco:13,desc:"Pão, ovo, queijo, presunto, alface, tomate, ketchup, maionese"},
+{name:"Dogão",preco:15,desc:"Pão, purê, 2 salsichas, milho, vinagrete, batata palha"},
+{name:"Super Dog",preco:20,desc:"Pão, purê, 2 salsichas, milho, vinagrete, cheddar, bacon, batata palha"}
+
+];
+
+let carrinho=[];
+
+const cardapio=document.getElementById("cardapio");
+
+lanches.forEach((lanche,i)=>{
+
+cardapio.innerHTML+=`
+<div class="card">
+
+<div class="lanche">
+
+<div>
+<strong>${lanche.name}</strong><br>
+<small>${lanche.desc}</small>
+</div>
+
+<div>
+R$ ${lanche.preco}
+<br>
+<button onclick="add(${i})">Adicionar</button>
+</div>
+
+</div>
+
+</div>
+`;
+
+});
+
+function add(i){
+
+carrinho.push(lanches[i]);
+atualizar();
+
+}
+
+function atualizar(){
+
+let lista="";
+let total=0;
+
+carrinho.forEach(l=>{
+lista+=l.name+" - R$"+l.preco+"<br>";
+total+=l.preco;
+});
+
+document.getElementById("listaCarrinho").innerHTML=lista;
+document.getElementById("total").innerText=total;
+
+}
+
+function finalizar(){
+
+let tipo=document.getElementById("tipoPedido").value;
+let endereco=document.getElementById("endereco").value;
+let pagamento=document.getElementById("pagamento").value;
+
+let mensagem="🍔 PEDIDO - JÔ LANCHES\n\n";
+
+carrinho.forEach(l=>{
+mensagem+=l.name+" - R$"+l.preco+"\n";
+});
+
+mensagem+=`\nTipo: ${tipo}`;
+mensagem+=`\nEndereço: ${endereco}`;
+mensagem+=`\nPagamento: ${pagamento}`;
+
+let url="https://wa.me/"+whatsapp+"?text="+encodeURIComponent(mensagem);
+
+window.open(url);
+
+salvarPedido(mensagem);
+
+}
+
+function salvarPedido(p){
+
+let pedidos=JSON.parse(localStorage.getItem("pedidos")||"[]");
+
+pedidos.push(p);
+
+localStorage.setItem("pedidos",JSON.stringify(pedidos));
+
+}
+
+function abrirAdmin(){
+
+let senha=prompt("Senha admin");
+
+if(senha==senhaAdmin){
+
+document.getElementById("admin").style.display="block";
+
+let pedidos=JSON.parse(localStorage.getItem("pedidos")||"[]");
+
+let lista="";
+
+pedidos.forEach(p=>{
+lista+="<li>"+p+"</li>";
+});
+
+document.getElementById("pedidos").innerHTML=lista;
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
